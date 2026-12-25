@@ -2,6 +2,7 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 using UrlShortener;
+using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,7 @@ builder.Services.AddSingleton<UrlStore>();
 var app = builder.Build();
 
 app.UseSerilogRequestLogging();
+app.UseHttpMetrics();
 
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", time = DateTimeOffset.UtcNow }));
@@ -76,6 +78,7 @@ app.MapGet("/{code}", (string code, UrlStore store, ILogger<Program> log) =>
     return Results.Redirect(link.Url);
 });
 
+app.MapMetrics();
 app.Run();
 
 public record ShortenRequest(string? Url);
