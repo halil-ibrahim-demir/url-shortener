@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 var studentId = builder.Configuration["STUDENT_ID"] ?? "unknown";
+var maxLinks = builder.Configuration.GetValue("MAX_LINKS", 1000);
 
 
 builder.Host.UseSerilog((context, logger) => logger
@@ -36,6 +37,11 @@ app.MapPost("/shorten", (ShortenRequest request, UrlStore store, HttpContext htt
         return Results.BadRequest(new { error = "url must be an absolute http or https address" });
     }
 
+    if (store.Count >= maxLinks)
+    {
+        log.LogError("Link store is full ({Count} links)", store.Count);
+        return Results.StatusCode(503);
+    }
     var link = store.Add(uri.ToString());
     log.LogInformation("Created short link {Code} for {Url}", link.Code, link.Url);
 

@@ -17,6 +17,7 @@ public sealed class UrlStore
 {
     private const string Alphabet = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private readonly ConcurrentDictionary<string, ShortLink> _links = new();
+    public int Count => _links.Count;
 
     public ShortLink Add(string url)
     {
